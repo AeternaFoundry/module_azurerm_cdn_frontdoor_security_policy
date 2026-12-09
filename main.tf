@@ -18,5 +18,15 @@ resource "azurerm_cdn_frontdoor_security_policy" "cdn_frontdoor_security_policie
       cdn_frontdoor_firewall_policy_id = each.value.security_policies.firewall.cdn_frontdoor_firewall_policy_id
     }
   }
+
+  dynamic "timeouts" {
+    for_each = each.value.timeouts != null ? [each.value.timeouts] : []
+    content {
+      create = timeouts.value.create
+      delete = timeouts.value.delete
+      read   = timeouts.value.read
+      update = timeouts.value.update
+    }
+  }
 }
 
