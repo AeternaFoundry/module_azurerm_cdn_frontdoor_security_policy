@@ -51,11 +51,35 @@ EOT
   validation {
     condition = alltrue([
       for k, v in var.cdn_frontdoor_security_policies : (
+        can(regex("^(/[^/]+/[^/]+)+$", v.cdn_frontdoor_profile_id))
+      )
+    ])
+    error_message = "must be a valid Azure resource ID"
+  }
+  validation {
+    condition = alltrue([
+      for k, v in var.cdn_frontdoor_security_policies : (
+        can(regex("^(/[^/]+/[^/]+)+$", v.security_policies.firewall.cdn_frontdoor_firewall_policy_id))
+      )
+    ])
+    error_message = "must be a valid Azure resource ID"
+  }
+  validation {
+    condition = alltrue([
+      for k, v in var.cdn_frontdoor_security_policies : (
+        alltrue([for item in v.security_policies.firewall.association.domain : ((can(regex("^(/[^/]+/[^/]+)+$", item.cdn_frontdoor_domain_id))) || (can(regex("^(/[^/]+/[^/]+)+$", item.cdn_frontdoor_domain_id))))])
+      )
+    ])
+    error_message = "any of: must be a valid Azure resource ID; must be a valid Azure resource ID"
+  }
+  validation {
+    condition = alltrue([
+      for k, v in var.cdn_frontdoor_security_policies : (
         alltrue([for x in v.security_policies.firewall.association.patterns_to_match : contains(["/*"], x)])
       )
     ])
-    error_message = "must be one of: /*"
+    error_message = "must be one of: \"/*\""
   }
-  # Note: 6 additional provider-side validators are enforced at apply time but not mirrored as validation{} blocks here (bespoke or non-mechanically-translatable).
+  # Note: 1 additional provider-side validator is enforced at apply time but not mirrored as validation{} blocks here (bespoke or non-mechanically-translatable).
 }
 
